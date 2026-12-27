@@ -1,0 +1,23 @@
+import { NewUsers } from "../../db/schema/users";
+import * as userRepository from "./user.repository"
+
+export const getAllUsers = () => {
+    return userRepository.findAll()
+}
+
+export const getUserById = (id: number) => {
+    return userRepository.findById(id)
+}
+
+export const createUser = async (payload: NewUsers) => {
+    const existing = await userRepository.findByEmail(payload.email)
+    if (existing) {
+        return { ok: false as const, error: "Email already is used" }
+    }
+    const user = await userRepository.create(payload)
+    return { ok: true as const, data: user }
+}
+
+export const deleteUser = (id: number) => {
+    return userRepository.remove(id)
+}

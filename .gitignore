@@ -8,9 +8,32 @@ dist/
 .env.*
 !.env.example
 
-# OS & Editors
+# TypeScript & Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+
+# Local SQLite databases (if used for local dev/testing)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+
+# Logs & Runtime data
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & Editor files
 .DS_Store
-.vscode/
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
 .idea/
 
 # Logs & Testing
