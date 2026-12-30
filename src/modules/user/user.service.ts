@@ -1,5 +1,6 @@
-import { NewUsers } from "../../db/schema/users";
+import type { NewUsers } from '../../db/schema/users';
 import * as userRepository from "./user.repository"
+import type { CreateUserInputType, UpdateUserInputType } from './user.validation';
 
 export const getAllUsers = () => {
     return userRepository.findAll()
@@ -9,13 +10,43 @@ export const getUserById = (id: number) => {
     return userRepository.findById(id)
 }
 
-export const createUser = async (payload: NewUsers) => {
+export const createUser = async (payload: CreateUserInputType) => {
     const existing = await userRepository.findByEmail(payload.email)
     if (existing) {
         return { ok: false as const, error: "Email already is used" }
     }
     const user = await userRepository.create(payload)
     return { ok: true as const, data: user }
+}
+
+export const updateUser = async (id: number, payload: UpdateUserInputType) => {
+    const existing = await userRepository.findById(id)
+    if (!existing) {
+        return {
+            ok: false as const,
+            reason: "NOT_FOUND",
+            error: "User not found"
+        }
+    }
+    if (payload.email !== undefined) {
+        const emailOwner = await userRepository.findByEmail(payload.email)
+        if (emailOwner && emailOwner.id === id) {
+            return {
+                ok: false as const,
+                reason: "EMAIL_TAKEN" as const,
+                error: "Email already is used"
+            }
+        }
+    }
+    const update = await userRepository.update(id, payload)
+    if (!update) {
+        return {
+            ok: false as const,
+            reason: "NOT_FOUND" as const,
+            error: "User not found",
+        }
+    }
+    return { ok: true as const, data: update }
 }
 
 export const deleteUser = (id: number) => {
